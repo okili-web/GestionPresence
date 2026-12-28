@@ -12,3 +12,4 @@ class MemberAdmin(admin.ModelAdmin):
     list_display = ("first_name", "last_name", "kind", "code", "email", "department")
     list_filter = ("department",)
     search_fields =("last_name", "first_name", "code", "email")
+    filter_horizontal = ("units",)

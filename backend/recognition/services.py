@@ -6,7 +6,7 @@ from deepface import DeepFace
 from .models import FaceEmbedding
 
 MODEL_NAME = "ArcFace"
-DETECTOR = "retinaface"
+DETECTOR = "opencv"
 
 
 def image_to_array(uploaded_file):
@@ -14,6 +14,9 @@ def image_to_array(uploaded_file):
     img = cv2.imdecode(data, cv2.IMREAD_COLOR)
     if img is None:
         raise ValueError("Image illisible.")
+    h, w = img.shape[:2]
+    if w > 640:
+        img = cv2.resize(img, (640, int(h * 640 / w)))
     return img
 
 
@@ -25,6 +28,7 @@ def compute_embedding(img):
     )
     faces.sort(key=lambda f: f["facial_area"]["w"] * f["facial_area"]["h"], reverse=True)
     return faces[0]["embedding"]
+
 
 
 def best_match(embedding, organization):

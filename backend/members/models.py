@@ -34,7 +34,9 @@ class Member(TenantModel):
         Department, null=True, blank=True, on_delete=models.SET_NULL
     )
     is_active = models.BooleanField(default=True)
-
+    units = models.ManyToManyField(
+        "organizations.Unit", blank=True, related_name="members"
+    )
     class Meta:
         unique_together = ("organization", "code")
 

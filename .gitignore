@@ -6,6 +6,9 @@ __pycache__/
 */sqlite3
 *.db
 
+**/__pycache__/
+backend/db.sqlite3
+
 #Config local
 .env
 .env.*

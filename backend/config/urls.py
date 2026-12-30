@@ -23,6 +23,8 @@ from schedules.api import ScheduleViewSet, SessionViewSet
 from members.api import DepartmentViewSet, MemberViewSet, UnitViewSet
 from attendance.api import AttendanceViewSet
 from recognition.api import EnrollFaceView, RecognizeView
+from reports.api import dashboard
+from accounts.auth import AdminTokenView
 
 router = DefaultRouter()
 router.register(r'departments', DepartmentViewSet)
@@ -34,11 +36,12 @@ router.register("attendance", AttendanceViewSet)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/token/auth/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path("api/token/auth/", AdminTokenView.as_view()),
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('api/me/', me, name='me'),
     path('api/', include(router.urls)),
     path("api/kiosk/recognize/", RecognizeView.as_view()),
     path("api/members/<int:pk>/enroll-face/", EnrollFaceView.as_view()),
+    path("api/dashboard/", dashboard),
     path("api/", include(router.urls)), 
 ]

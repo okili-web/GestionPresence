@@ -11,6 +11,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from attendance.models import Attendance
+from attendance.rules import compute_status
 from members.models import Member
 from schedules.models import Session
 from . import services
@@ -72,24 +73,19 @@ class RecognizeView(APIView):
             return Response({"recognized": True, "duplicate": True, "member": name})
 
         session = Session.objects.filter(kiosk=kiosk, start__lte=now, end__gte=now).first()
-        status = Attendance.Status.NONE
 
         if session:
-            direction = Attendance.Direction.IN
-            tolerance = session.late_tolerance_minutes
-            if tolerance is None:
-                tolerance = 10
-            late = now > session.start + timedelta(minutes=tolerance)
-            status = Attendance.Status.LATE if late else Attendance.Status.ON_TIME
+            direction=Attendance.Direction.IN
         else:
-            today = Attendance.objects.filter(
+            today=Attendance.objects.filter(
                 member=member, timestamp__date=timezone.localdate()
             ).order_by("-timestamp").first()
-            direction = (
+            direction=(
                 Attendance.Direction.OUT
-                if today and today.direction == Attendance.Direction.IN
+                if today and today.direction==Attendance.Direction.IN
                 else Attendance.Direction.IN
             )
+        status=compute_status(member, now, direction, session)
 
         Attendance.objects.create(
             organization=kiosk.organization, member=member, session=session,
@@ -118,8 +114,9 @@ class EnrollFaceView(APIView):
             return Response({"detail": "Champ 'image' manquant."}, status=400)
         try:
             embedding = services.compute_embedding(services.image_to_array(file))
-        except ValueError:
-            return Response({"detail": "Aucun visage détecté sur l'image."}, status=400)
+        except ValueError as e:
+            print("DEBUG reconnaissance :", e, flush=True)
+            return Response({"recognized": False, "reason": "no_face"})
 
         FaceEmbedding.objects.create(
             member=member, model_name=services.MODEL_NAME,
